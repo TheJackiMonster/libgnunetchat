@@ -567,7 +567,9 @@ void
 context_delete (struct GNUNET_CHAT_Context *context,
                 enum GNUNET_GenericReturnValue exit)
 {
-  GNUNET_assert((context) && (context->room));
+  GNUNET_assert(context);
+
+  struct GNUNET_MESSENGER_Room *room = context->room;
 
   context->deleted = GNUNET_YES;
   context_write_records(context);
@@ -581,5 +583,6 @@ context_delete (struct GNUNET_CHAT_Context *context,
     context->request_task = NULL;
   }
 
-  GNUNET_MESSENGER_close_room(context->room);
+  if (room)
+    GNUNET_MESSENGER_close_room(room);
 }
