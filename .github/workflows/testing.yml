@@ -5,7 +5,7 @@ on:
     branches: [ master ]
 
 jobs:
-  build-framework:
+  testing:
     runs-on: [ ubuntu-26.04, ubuntu-26.04-arm, ubuntu-slim ]
     steps:
       - name: Install tools
@@ -52,7 +52,3 @@ jobs:
       - name: Test library
         run: |
           meson test -C build
-
-      - name: Install library
-        run: |
-          sudo meson install -C build

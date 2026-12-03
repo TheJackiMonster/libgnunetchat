@@ -5,7 +5,7 @@ on:
     branches: [ master ]
 
 jobs:
-  build-framework:
+  building:
     runs-on: [ ubuntu-26.04, ubuntu-26.04-arm, ubuntu-slim ]
     steps:
       - name: Install tools
