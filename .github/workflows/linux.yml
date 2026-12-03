@@ -31,17 +31,11 @@ jobs:
           meson compile -C build
           cd ..
 
-      - name: Install framework
-        run: |
-          cd gnunet
-          sudo meson install -C build
-          cd ..
-
       - name: Cache framework
         uses: actions/cache@v6
         with:
-          path: /usr
-          key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
+          path: gnunet
+          key: gnunet-${{ runner.os }}-${{ github.sha }}
 
   build-library:
     needs: build-framework
@@ -50,8 +44,14 @@ jobs:
       - name: Restore cached framework
         uses: actions/cache/restore-keys@v6
         with:
-          path: /usr
-          key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
+          path: gnunet
+          key: gnunet-${{ runner.os }}-${{ github.sha }}
+
+      - name: Install framework
+        run: |
+          cd gnunet
+          sudo meson install -C build
+          cd ..
 
       - name: Checkout the current branch
         uses: actions/checkout@v7
@@ -76,8 +76,14 @@ jobs:
       - name: Restore cached framework
         uses: actions/cache/restore-keys@v6
         with:
-          path: /usr
-          key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
+          path: gnunet
+          key: gnunet-${{ runner.os }}-${{ github.sha }}
+
+      - name: Install framework
+        run: |
+          cd gnunet
+          sudo meson install -C build
+          cd ..
 
       - name: Checkout the current branch
         uses: actions/checkout@v3
