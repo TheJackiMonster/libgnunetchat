@@ -29,6 +29,7 @@
 
 #include <gnunet/gnunet_common.h>
 #include <gnunet/gnunet_fs_service.h>
+#include <gnunet/gnunet_scheduler_lib.h>
 #include <gnunet/gnunet_util_lib.h>
 #include <string.h>
 
@@ -43,6 +44,7 @@ file_initialize (struct GNUNET_CHAT_File *file)
 
   file->upload_head = NULL;
   file->upload_tail = NULL;
+  file->upload_task = NULL;
 
   file->download_head = NULL;
   file->download_tail = NULL;
@@ -171,6 +173,9 @@ skip_preview:
   if (file->unindex)
     GNUNET_FS_unindex_stop(file->unindex);
 
+  if (file->upload_task)
+    GNUNET_SCHEDULER_cancel(file->upload_task);
+
   while (file->upload_head)
   {
     upload = file->upload_head;
@@ -287,6 +292,59 @@ file_bind_unindex (struct GNUNET_CHAT_File *file,
   );
 }
 
+static void
+_file_upload_task (void *cls)
+{
+  struct GNUNET_CHAT_File *file = (struct GNUNET_CHAT_File*) cls;
+
+  GNUNET_assert(file);
+
+  file->upload_task = NULL;
+
+  struct GNUNET_MESSENGER_Message msg;
+  memset(&msg, 0, sizeof(msg));
+
+  msg.header.kind = GNUNET_MESSENGER_KIND_FILE;
+
+  GNUNET_memcpy(&(msg.body.file.hash), &(file->hash), sizeof(file->hash));
+  GNUNET_strlcpy(msg.body.file.name, file->name, NAME_MAX);
+  msg.body.file.uri = GNUNET_FS_uri_to_string(file->uri);
+
+  file->status &= (
+    GNUNET_CHAT_FILE_STATUS_MASK ^ GNUNET_CHAT_FILE_STATUS_PUBLISH
+  );
+
+  struct GNUNET_CHAT_FileUpload *upload_head = file->upload_head;
+  struct GNUNET_CHAT_FileUpload *upload_tail = file->upload_tail;
+  struct GNUNET_CHAT_FileUpload *upload;
+
+  file->upload_head = NULL;
+  file->upload_tail = NULL;
+
+  uint64_t size = GNUNET_FS_uri_chk_get_file_size(file->uri);
+
+  while (upload_head)
+  {
+    upload = upload_head;
+
+    if (upload->callback)
+      upload->callback(upload->cls, file, size, size);
+
+    if (upload->context)
+      GNUNET_MESSENGER_send_message(upload->context->room, &msg, NULL);
+
+    GNUNET_CONTAINER_DLL_remove(
+      upload_head,
+      upload_tail,
+      upload
+    );
+
+    GNUNET_free(upload);
+  }
+
+  GNUNET_free(msg.body.file.uri);
+}
+
 void
 file_update_upload (struct GNUNET_CHAT_File *file,
                     uint64_t completed,
@@ -295,13 +353,11 @@ file_update_upload (struct GNUNET_CHAT_File *file,
 {
   GNUNET_assert(file);
 
-  struct GNUNET_CHAT_FileUpload *upload;
-
   if (GNUNET_NO == complete)
   {
     file->status |= GNUNET_CHAT_FILE_STATUS_PUBLISH;
 
-    upload = file->upload_head;
+    struct GNUNET_CHAT_FileUpload *upload = file->upload_head;
 
     while (upload)
     {
@@ -315,45 +371,13 @@ file_update_upload (struct GNUNET_CHAT_File *file,
   {
     GNUNET_assert((completed == size) && (file->uri));
 
-    struct GNUNET_MESSENGER_Message msg;
-    memset(&msg, 0, sizeof(msg));
+    if (file->upload_task)
+      return;
 
-    msg.header.kind = GNUNET_MESSENGER_KIND_FILE;
-
-    GNUNET_memcpy(&(msg.body.file.hash), &(file->hash), sizeof(file->hash));
-    GNUNET_strlcpy(msg.body.file.name, file->name, NAME_MAX);
-    msg.body.file.uri = GNUNET_FS_uri_to_string(file->uri);
-
-    file->status &= (
-      GNUNET_CHAT_FILE_STATUS_MASK ^ GNUNET_CHAT_FILE_STATUS_PUBLISH
+    file->upload_task = GNUNET_SCHEDULER_add_now(
+      _file_upload_task,
+      file
     );
-
-    struct GNUNET_CHAT_FileUpload *upload_head = file->upload_head;
-    struct GNUNET_CHAT_FileUpload *upload_tail = file->upload_tail;
-
-    file->upload_head = NULL;
-    file->upload_tail = NULL;
-
-    while (upload_head)
-    {
-      upload = upload_head;
-
-      if (upload->callback)
-        upload->callback(upload->cls, file, completed, size);
-
-      if (upload->context)
-        GNUNET_MESSENGER_send_message(upload->context->room, &msg, NULL);
-
-      GNUNET_CONTAINER_DLL_remove(
-        upload_head,
-        upload_tail,
-        upload
-      );
-
-      GNUNET_free(upload);
-    }
-
-    GNUNET_free(msg.body.file.uri);
   }
 }
 

@@ -87,6 +87,7 @@ struct GNUNET_CHAT_File
 
   struct GNUNET_CHAT_FileUpload *upload_head;
   struct GNUNET_CHAT_FileUpload *upload_tail;
+  struct GNUNET_SCHEDULER_Task *upload_task;
 
   struct GNUNET_CHAT_FileDownload *download_head;
   struct GNUNET_CHAT_FileDownload *download_tail;

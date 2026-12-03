@@ -70,34 +70,6 @@ on_gnunet_chat_file_upload_download(void *cls,
   ), GNUNET_OK);
 }
 
-struct GNUNET_CHAT_Uri *uri;
-struct GNUNET_SCHEDULER_Task *task;
-
-void
-on_gnunet_chat_file_upload_complete(void *cls)
-{
-  struct GNUNET_CHAT_Handle *handle = (struct GNUNET_CHAT_Handle*) cls;
-
-  ck_assert_ptr_nonnull(handle);
-  ck_assert_ptr_nonnull(uri);
-  ck_assert_ptr_nonnull(task);
-
-  task = NULL;
-
-  struct GNUNET_CHAT_File *file = GNUNET_CHAT_request_file(handle, uri);
-
-  ck_assert_ptr_nonnull(file);
-
-  GNUNET_CHAT_uri_destroy(uri);
-  uri = NULL;
-
-  ck_assert_int_eq(GNUNET_CHAT_file_start_download(
-    file,
-    on_gnunet_chat_file_upload_download,
-    handle
-  ), GNUNET_OK);
-}
-
 void
 on_gnunet_chat_file_upload_step(void *cls,
                                 struct GNUNET_CHAT_File *file,
@@ -119,14 +91,21 @@ on_gnunet_chat_file_upload_step(void *cls,
 
   ck_assert_uint_eq(completed, size);
 
-  uri = GNUNET_CHAT_file_get_uri(file);
+  struct GNUNET_CHAT_Uri *uri = GNUNET_CHAT_file_get_uri(file);
 
   ck_assert_ptr_nonnull(uri);
 
-  task = GNUNET_SCHEDULER_add_now(
-    on_gnunet_chat_file_upload_complete,
+  struct GNUNET_CHAT_File *target_file = GNUNET_CHAT_request_file(handle, uri);
+
+  ck_assert_ptr_nonnull(target_file);
+
+  GNUNET_CHAT_uri_destroy(uri);
+
+  ck_assert_int_eq(GNUNET_CHAT_file_start_download(
+    target_file,
+    on_gnunet_chat_file_upload_download,
     handle
-  );
+  ), GNUNET_OK);
 }
 
 enum GNUNET_GenericReturnValue
@@ -145,9 +124,6 @@ on_gnunet_chat_file_upload_msg(void *cls,
   ck_assert_ptr_nonnull(message);
 
   struct GNUNET_CHAT_File *file;
-
-  ck_assert_ptr_null(uri);
-  ck_assert_ptr_null(task);
 
   switch (GNUNET_CHAT_message_get_kind(message))
   {
