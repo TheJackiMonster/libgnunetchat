@@ -44,6 +44,7 @@ jobs:
           key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
 
   build-library:
+    needs: build-framework
     runs-on: ubuntu-26.04
     steps:
       - name: Restore cached framework
@@ -69,6 +70,7 @@ jobs:
           sudo meson install -C build
 
   test-library:
+    needs: build-framework
     runs-on: ubuntu-26.04
     steps:
       - name: Restore cached framework
