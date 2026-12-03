@@ -47,6 +47,10 @@ jobs:
           path: gnunet
           key: gnunet-${{ runner.os }}-${{ github.sha }}
 
+      - name: Install dependencies (framework)
+        run: |
+          sudo apt-get -qq install meson
+
       - name: Install framework
         run: |
           cd gnunet
@@ -78,6 +82,12 @@ jobs:
         with:
           path: gnunet
           key: gnunet-${{ runner.os }}-${{ github.sha }}
+
+      - name: Install dependencies (framework)
+        run: |
+          sudo apt-get -qq install meson ninja-build gcc gettext recutils uncrustify yapf3
+          sudo apt-get -qq install python3-sphinx python3-sphinx-multiversion python3-sphinx-rtd-theme
+          sudo apt-get -qq install libgcrypt20-dev libjansson-dev libsodium-dev libcurl4-gnutls-dev libidn2-dev libunistring-dev libsqlite3-dev libmicrohttpd-dev libltdl-dev
 
       - name: Install framework
         run: |
