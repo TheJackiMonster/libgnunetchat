@@ -2,7 +2,8 @@
 
 A client-side library for applications to utilize the Messenger service of GNUnet.
 
-[![Linux Build](https://github.com/TheJackiMonster/libgnunetchat/actions/workflows/linux.yml/badge.svg?branch=master)](https://github.com/TheJackiMonster/libgnunetchat/actions/workflows/linux.yml)
+[![Building](https://github.com/TheJackiMonster/libgnunetchat/actions/workflows/building.yml/badge.svg?branch=master)](https://github.com/TheJackiMonster/libgnunetchat/actions/workflows/building.yml)
+[![Testing](https://github.com/TheJackiMonster/libgnunetchat/actions/workflows/testing.yml/badge.svg?branch=master)](https://github.com/TheJackiMonster/libgnunetchat/actions/workflows/testing.yml)
 
 ## Features
 
