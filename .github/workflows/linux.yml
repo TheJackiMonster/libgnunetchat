@@ -38,7 +38,7 @@ jobs:
           cd ..
 
       - name: Cache framework
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: /usr
           key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
@@ -47,13 +47,13 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - name: Restore cached framework
-        uses: actions/cache/restore-keys@v3
+        uses: actions/cache/restore-keys@v6
         with:
           path: /usr
           key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
 
       - name: Checkout the current branch
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Install dependencies (library)
         run: |
@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - name: Restore cached framework
-        uses: actions/cache/restore-keys@v3
+        uses: actions/cache/restore-keys@v6
         with:
           path: /usr
           key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
