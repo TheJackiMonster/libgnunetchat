@@ -39,6 +39,7 @@
 
 #include <gnunet/gnunet_arm_service.h>
 #include <gnunet/gnunet_common.h>
+#include <gnunet/gnunet_fs_service.h>
 #include <gnunet/gnunet_hello_uri_lib.h>
 #include <gnunet/gnunet_identity_service.h>
 #include <gnunet/gnunet_messenger_service.h>
@@ -190,6 +191,28 @@ notify_handle_fs_progress(void* cls,
 	      info->value.publish.specifics.completed.chk_uri
       );
 
+      if (file->uri)
+      {
+        const struct GNUNET_HashCode *hash = GNUNET_FS_uri_chk_get_file_hash(file->uri);
+
+        if (0 == GNUNET_CRYPTO_hash_cmp(hash, &(file->hash)))
+          goto skip_hash_update;
+
+        char *old_filename = handle_create_file_path(
+          chat, &(file->hash)
+        );
+
+        char *new_filename = handle_create_file_path(
+          chat, hash
+        );
+
+        rename(old_filename, new_filename);
+
+        GNUNET_free(new_filename);
+        GNUNET_free(old_filename);
+      }
+
+    skip_hash_update:
       file_update_upload(
         file,
         info->value.publish.size,
