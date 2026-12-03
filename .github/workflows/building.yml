@@ -6,7 +6,7 @@ on:
 
 jobs:
   building:
-    runs-on: [ ubuntu-26.04, ubuntu-26.04-arm, ubuntu-slim ]
+    runs-on: [ ubuntu-26.04 ]
     steps:
       - name: Install tools
         run: |
