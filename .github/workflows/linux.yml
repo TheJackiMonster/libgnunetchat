@@ -5,7 +5,7 @@ on:
     branches: [ master ]
 
 jobs:
-  build:
+  build-framework:
     runs-on: ubuntu-26.04
     steps:
       - name: Install tools
@@ -29,8 +29,28 @@ jobs:
           ./bootstrap
           meson setup --prefix=/usr --libdir=lib build
           meson compile -C build
+          cd ..
+
+      - name: Install framework
+        run: |
+          cd gnunet
           sudo meson install -C build
           cd ..
+
+      - name: Cache framework
+        uses: actions/cache@v3
+        with:
+          path: /usr
+          key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
+
+  build-library:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Restore cached framework
+        uses: actions/cache/restore-keys@v3
+        with:
+          path: /usr
+          key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
 
       - name: Checkout the current branch
         uses: actions/checkout@v3
@@ -44,19 +64,31 @@ jobs:
           meson setup --prefix=/usr --libdir=lib build
           meson compile -C build
 
+      - name: Install library
+        run: |
+          sudo meson install -C build
+
+  test-library:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Restore cached framework
+        uses: actions/cache/restore-keys@v3
+        with:
+          path: /usr
+          key: gnunet-${{ runner.os }}-${{ hashFiles('**/linux.yml') }}-${{ github.sha }}
+
+      - name: Checkout the current branch
+        uses: actions/checkout@v3
+
       - name: Install dependencies (testing)
         run: |
-          sudo apt-get -qq install check
+          sudo apt-get -qq install ninja-build meson gcc check
 
-      - name: Rebuild library
+      - name: Build library
         run: |
-          meson setup --reconfigure --prefix=/usr --libdir=lib build
+          meson setup --prefix=/usr --libdir=lib build
           meson compile -C build
 
       - name: Test library
         run: |
           meson test -C build
-
-      - name: Install library
-        run: |
-          sudo meson install -C build
