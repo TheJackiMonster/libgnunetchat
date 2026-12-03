@@ -2977,8 +2977,53 @@ GNUNET_CHAT_file_unindex (struct GNUNET_CHAT_File *file,
 
   if (file->publish)
   {
+    struct GNUNET_CHAT_FileUpload *upload;
+
+    while (file->upload_head)
+    {
+      upload = file->upload_head;
+
+      GNUNET_CONTAINER_DLL_remove(
+        file->upload_head,
+        file->upload_tail,
+        upload
+      );
+
+      GNUNET_free(upload);
+    }
+
     GNUNET_FS_publish_stop(file->publish);
     file->publish = NULL;
+
+    if (callback)
+      callback(cls, file, 0, 0);
+
+    return GNUNET_OK;
+  }
+
+  if (file->download)
+  {
+    struct GNUNET_CHAT_FileDownload *download;
+
+    while (file->download_head)
+    {
+      download = file->download_head;
+
+      GNUNET_CONTAINER_DLL_remove(
+        file->download_head,
+        file->download_tail,
+        download
+      );
+
+      GNUNET_free(download);
+    }
+
+    GNUNET_FS_download_stop(file->download, GNUNET_YES);
+    file->download = NULL;
+
+    if (callback)
+      callback(cls, file, 0, 0);
+
     return GNUNET_OK;
   }
 

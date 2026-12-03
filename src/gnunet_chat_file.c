@@ -290,133 +290,181 @@ file_bind_unindex (struct GNUNET_CHAT_File *file,
 void
 file_update_upload (struct GNUNET_CHAT_File *file,
                     uint64_t completed,
-                    uint64_t size)
+                    uint64_t size,
+                    enum GNUNET_GenericReturnValue complete)
 {
   GNUNET_assert(file);
 
-  file->status |= GNUNET_CHAT_FILE_STATUS_PUBLISH;
+  struct GNUNET_CHAT_FileUpload *upload;
 
-  struct GNUNET_CHAT_FileUpload *upload = file->upload_head;
-
-  while (upload)
+  if (GNUNET_NO == complete)
   {
-    if (upload->callback)
-      upload->callback(upload->cls, file, completed, size);
+    file->status |= GNUNET_CHAT_FILE_STATUS_PUBLISH;
 
-    upload = upload->next;
-  }
-
-  if (!(file->uri))
-    return;
-
-  struct GNUNET_MESSENGER_Message msg;
-  memset(&msg, 0, sizeof(msg));
-
-  msg.header.kind = GNUNET_MESSENGER_KIND_FILE;
-
-  GNUNET_memcpy(&(msg.body.file.hash), &(file->hash), sizeof(file->hash));
-  GNUNET_strlcpy(msg.body.file.name, file->name, NAME_MAX);
-  msg.body.file.uri = GNUNET_FS_uri_to_string(file->uri);
-
-  while (file->upload_head)
-  {
     upload = file->upload_head;
 
-    if (upload->context)
-      GNUNET_MESSENGER_send_message(upload->context->room, &msg, NULL);
+    while (upload)
+    {
+      if (upload->callback)
+        upload->callback(upload->cls, file, completed, size);
 
-    GNUNET_CONTAINER_DLL_remove(
-      file->upload_head,
-      file->upload_tail,
-      upload
+      upload = upload->next;
+    }
+  }
+  else
+  {
+    GNUNET_assert((completed == size) && (file->uri));
+
+    struct GNUNET_MESSENGER_Message msg;
+    memset(&msg, 0, sizeof(msg));
+
+    msg.header.kind = GNUNET_MESSENGER_KIND_FILE;
+
+    GNUNET_memcpy(&(msg.body.file.hash), &(file->hash), sizeof(file->hash));
+    GNUNET_strlcpy(msg.body.file.name, file->name, NAME_MAX);
+    msg.body.file.uri = GNUNET_FS_uri_to_string(file->uri);
+
+    file->status &= (
+      GNUNET_CHAT_FILE_STATUS_MASK ^ GNUNET_CHAT_FILE_STATUS_PUBLISH
     );
 
-    GNUNET_free(upload);
+    struct GNUNET_CHAT_FileUpload *upload_head = file->upload_head;
+    struct GNUNET_CHAT_FileUpload *upload_tail = file->upload_tail;
+
+    file->upload_head = NULL;
+    file->upload_tail = NULL;
+
+    while (upload_head)
+    {
+      upload = upload_head;
+
+      if (upload->callback)
+        upload->callback(upload->cls, file, completed, size);
+
+      if (upload->context)
+        GNUNET_MESSENGER_send_message(upload->context->room, &msg, NULL);
+
+      GNUNET_CONTAINER_DLL_remove(
+        upload_head,
+        upload_tail,
+        upload
+      );
+
+      GNUNET_free(upload);
+    }
+
+    GNUNET_free(msg.body.file.uri);
   }
-
-  GNUNET_free(msg.body.file.uri);
-
-  file->status &= (
-    GNUNET_CHAT_FILE_STATUS_MASK ^ GNUNET_CHAT_FILE_STATUS_PUBLISH
-  );
 }
 
 void
 file_update_download (struct GNUNET_CHAT_File *file,
                       uint64_t completed,
-                      uint64_t size)
+                      uint64_t size,
+                      enum GNUNET_GenericReturnValue complete)
 {
   GNUNET_assert(file);
 
-  file->status |= GNUNET_CHAT_FILE_STATUS_DOWNLOAD;
+  struct GNUNET_CHAT_FileDownload *download;
 
-  struct GNUNET_CHAT_FileDownload *download = file->download_head;
-
-  while (download)
+  if (GNUNET_NO == complete)
   {
-    if (download->callback)
-      download->callback(download->cls, file, completed, size);
+    file->status |= GNUNET_CHAT_FILE_STATUS_DOWNLOAD;
 
-    download = download->next;
-  }
-
-  if (completed < size)
-    return;
-
-  while (file->download_head)
-  {
     download = file->download_head;
 
-    GNUNET_CONTAINER_DLL_remove(
-      file->download_head,
-      file->download_tail,
-      download
+    while (download)
+    {
+      if (download->callback)
+        download->callback(download->cls, file, completed, size);
+
+      download = download->next;
+    }
+  }
+  else
+  {
+    GNUNET_assert(completed == size);
+
+    file->status &= (
+      GNUNET_CHAT_FILE_STATUS_MASK ^ GNUNET_CHAT_FILE_STATUS_DOWNLOAD
     );
 
-    GNUNET_free(download);
-  }
+    struct GNUNET_CHAT_FileDownload *download_head = file->download_head;
+    struct GNUNET_CHAT_FileDownload *download_tail = file->download_tail;
 
-  file->status &= (
-    GNUNET_CHAT_FILE_STATUS_MASK ^ GNUNET_CHAT_FILE_STATUS_DOWNLOAD
-  );
+    file->download_head = NULL;
+    file->download_tail = NULL;
+
+    while (download_head)
+    {
+      download = download_head;
+
+      if (download->callback)
+        download->callback(download->cls, file, completed, size);
+
+      GNUNET_CONTAINER_DLL_remove(
+        download_head,
+        download_tail,
+        download
+      );
+
+      GNUNET_free(download);
+    }
+  }
 }
 
 void
 file_update_unindex (struct GNUNET_CHAT_File *file,
                      uint64_t completed,
-                     uint64_t size)
+                     uint64_t size,
+                     enum GNUNET_GenericReturnValue complete)
 {
   GNUNET_assert(file);
 
-  file->status |= GNUNET_CHAT_FILE_STATUS_UNINDEX;
+  struct GNUNET_CHAT_FileUnindex *unindex;
 
-  struct GNUNET_CHAT_FileUnindex *unindex = file->unindex_head;
-
-  while (unindex)
+  if (GNUNET_NO == complete)
   {
-    if (unindex->callback)
-      unindex->callback(unindex->cls, file, completed, size);
+    file->status |= GNUNET_CHAT_FILE_STATUS_UNINDEX;
 
-    unindex = unindex->next;
-  }
-
-  if (completed < size)
-    return;
-
-  while (file->unindex_head)
-  {
     unindex = file->unindex_head;
 
-    GNUNET_CONTAINER_DLL_remove(
-      file->unindex_head,
-      file->unindex_tail,
-      unindex
+    while (unindex)
+    {
+      if (unindex->callback)
+        unindex->callback(unindex->cls, file, completed, size);
+
+      unindex = unindex->next;
+    }
+  }
+  else
+  {
+    GNUNET_assert(completed == size);
+
+    file->status &= (
+      GNUNET_CHAT_FILE_STATUS_MASK ^ GNUNET_CHAT_FILE_STATUS_UNINDEX
     );
 
-    GNUNET_free(unindex);
-  }
+    struct GNUNET_CHAT_FileUnindex *unindex_head = file->unindex_head;
+    struct GNUNET_CHAT_FileUnindex *unindex_tail = file->unindex_tail;
 
-  file->status &= (
-    GNUNET_CHAT_FILE_STATUS_MASK ^ GNUNET_CHAT_FILE_STATUS_UNINDEX
-  );
+    file->unindex_head = NULL;
+    file->unindex_tail = NULL;
+
+    while (unindex_head)
+    {
+      unindex = unindex_head;
+
+      if (unindex->callback)
+        unindex->callback(unindex->cls, file, completed, size);
+
+      GNUNET_CONTAINER_DLL_remove(
+        unindex_head,
+        unindex_tail,
+        unindex
+      );
+
+      GNUNET_free(unindex);
+    }
+  }
 }

@@ -200,11 +200,13 @@ file_bind_unindex (struct GNUNET_CHAT_File *file,
  * @param[in,out] file Chat file handle
  * @param[in] completed Amount of uploaded bytes
  * @param[in] size Full file size
+ * @param[in] complete Whether the process completes
  */
 void
 file_update_upload (struct GNUNET_CHAT_File *file,
                     uint64_t completed,
-                    uint64_t size);
+                    uint64_t size,
+                    enum GNUNET_GenericReturnValue complete);
 
 /**
  * Calls the regarding events and bound callback of a given
@@ -215,11 +217,13 @@ file_update_upload (struct GNUNET_CHAT_File *file,
  * @param[in,out] file Chat file handle
  * @param[in] completed Amount of downloaded bytes
  * @param[in] size Full file size
+ * @param[in] complete Whether the process completes
  */
 void
 file_update_download (struct GNUNET_CHAT_File *file,
                       uint64_t completed,
-                      uint64_t size);
+                      uint64_t size,
+                      enum GNUNET_GenericReturnValue complete);
 
 /**
  * Calls the regarding events and bound callback of a given
@@ -230,10 +234,12 @@ file_update_download (struct GNUNET_CHAT_File *file,
  * @param[in,out] file Chat file handle
  * @param[in] completed Amount of unindexed bytes
  * @param[in] size Full file size
+ * @param[in] complete Whether the process completes
  */
 void
 file_update_unindex (struct GNUNET_CHAT_File *file,
                      uint64_t completed,
-                     uint64_t size);
+                     uint64_t size,
+                     enum GNUNET_GenericReturnValue complete);
 
 #endif /* GNUNET_CHAT_FILE_H_ */

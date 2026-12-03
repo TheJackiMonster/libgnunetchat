@@ -73,8 +73,8 @@ on_handle_shutdown(void *cls)
 }
 
 void
-on_handle_service_request(void *cls, 
-                          enum GNUNET_ARM_RequestStatus status, 
+on_handle_service_request(void *cls,
+                          enum GNUNET_ARM_RequestStatus status,
                           enum GNUNET_ARM_Result result)
 {
   GNUNET_assert(cls);
@@ -167,7 +167,8 @@ notify_handle_fs_progress(void* cls,
       file_update_upload(
         file,
         0,
-        info->value.publish.size
+        info->value.publish.size,
+        GNUNET_NO
       );
 
       return file;
@@ -177,7 +178,8 @@ notify_handle_fs_progress(void* cls,
       file_update_upload(
         file,
         info->value.publish.completed,
-        info->value.publish.size
+        info->value.publish.size,
+        GNUNET_NO
       );
 
       return file;
@@ -191,7 +193,8 @@ notify_handle_fs_progress(void* cls,
       file_update_upload(
         file,
         info->value.publish.size,
-        info->value.publish.size
+        info->value.publish.size,
+        GNUNET_YES
       );
 
       file->publish = NULL;
@@ -204,7 +207,8 @@ notify_handle_fs_progress(void* cls,
       file_update_download(
 	      file,
         0,
-        info->value.download.size
+        info->value.download.size,
+        GNUNET_NO
       );
 
       return file;
@@ -218,7 +222,8 @@ notify_handle_fs_progress(void* cls,
       file_update_download(
         file,
         info->value.download.completed,
-        info->value.download.size
+        info->value.download.size,
+        GNUNET_NO
       );
 
       return file;
@@ -228,7 +233,8 @@ notify_handle_fs_progress(void* cls,
       file_update_download(
         file,
         info->value.download.size,
-        info->value.download.size
+        info->value.download.size,
+        GNUNET_YES
       );
 
       file->download = NULL;
@@ -241,7 +247,8 @@ notify_handle_fs_progress(void* cls,
       file_update_unindex(
 	      file,
         0,
-        info->value.unindex.size
+        info->value.unindex.size,
+        GNUNET_NO
       );
 
       return file;
@@ -251,7 +258,8 @@ notify_handle_fs_progress(void* cls,
       file_update_unindex(
         file,
         info->value.unindex.completed,
-        info->value.unindex.size
+        info->value.unindex.size,
+        GNUNET_NO
       );
 
       return file;
@@ -261,7 +269,8 @@ notify_handle_fs_progress(void* cls,
       file_update_unindex(
 	      file,
         info->value.unindex.size,
-        info->value.unindex.size
+        info->value.unindex.size,
+        GNUNET_YES
       );
 
       file->unindex = NULL;
@@ -338,7 +347,7 @@ on_handle_gnunet_identity (void *cls,
     {
       const char *old_name = account_get_name(accounts->account);
       char *name_buffer = old_name? GNUNET_strdup(old_name) : NULL;
-      
+
       util_set_name_field(name, &(accounts->account->name));
 
       handle_send_internal_message(
@@ -390,7 +399,7 @@ send_refresh:
   if ((GNUNET_YES != handle->refreshing) ||
       (handle->refresh))
     return;
-  
+
   handle->refresh = GNUNET_SCHEDULER_add_with_priority(
     GNUNET_SCHEDULER_PRIORITY_IDLE,
     on_handle_refresh,
@@ -415,9 +424,9 @@ cb_account_creation (void *cls,
     accounts->account = account_create(
       accounts->handle, accounts->identifier
     );
-  
+
   internal_accounts_stop_method(accounts);
-  
+
   if (GNUNET_EC_NONE == ec)
     return;
 
@@ -560,7 +569,7 @@ cb_account_update (void *cls,
     cb_account_deletion(cls, ec);
     return;
   }
-  
+
   accounts->op = GNUNET_IDENTITY_create(
     accounts->handle->identity,
     accounts->identifier,
@@ -833,10 +842,10 @@ on_handle_message_callback(void *cls)
   {
     case GNUNET_MESSENGER_KIND_INVITE:
     {
-      if (GNUNET_YES == GNUNET_CONTAINER_multihashmap_contains(context->invites, 
+      if (GNUNET_YES == GNUNET_CONTAINER_multihashmap_contains(context->invites,
                                                                &(message->hash)))
         break;
-      
+
       struct GNUNET_CHAT_Invitation *invitation = invitation_create_from_message(
 	      context, &(message->hash), &(message->msg->body.invite)
       );
@@ -853,7 +862,7 @@ on_handle_message_callback(void *cls)
     }
     case GNUNET_MESSENGER_KIND_FILE:
     {
-      if (GNUNET_YES == GNUNET_CONTAINER_multihashmap_contains(context->files, 
+      if (GNUNET_YES == GNUNET_CONTAINER_multihashmap_contains(context->files,
                                                                &(message->hash)))
         break;
 
@@ -886,7 +895,7 @@ on_handle_message_callback(void *cls)
     {
       struct GNUNET_CHAT_InternalTagging *tagging = GNUNET_CONTAINER_multihashmap_get(
         context->taggings, &(message->msg->body.tag.hash));
-      
+
       if (!tagging)
       {
         tagging = internal_tagging_create();
@@ -933,18 +942,18 @@ skip_msg_handing:
   {
     case GNUNET_MESSENGER_KIND_JOIN:
     {
-      contact_update_join(contact, context, 
+      contact_update_join(contact, context,
         &(message->hash), message->flags);
-      
+
       GNUNET_CONTAINER_multihashmap_get_multiple(
         handle->invitations,
         GNUNET_MESSENGER_room_get_key(context->room),
         it_invitation_update, handle);
-      
+
       if ((GNUNET_MESSENGER_FLAG_SENT & message->flags) &&
           (GNUNET_MESSENGER_FLAG_RECENT & message->flags))
         handle_send_room_name(handle, context->room);
-      
+
       break;
     }
     case GNUNET_MESSENGER_KIND_LEAVE:
@@ -953,7 +962,7 @@ skip_msg_handing:
         handle->invitations,
         GNUNET_MESSENGER_room_get_key(context->room),
         it_invitation_update, handle);
-      
+
       break;
     }
     case GNUNET_MESSENGER_KIND_KEY:
@@ -966,7 +975,7 @@ skip_msg_handing:
       struct GNUNET_CHAT_InternalTickets *tickets = contact->tickets_head;
       while (tickets)
       {
-        if (0 == strncmp(tickets->ticket->ticket.gns_name, 
+        if (0 == strncmp(tickets->ticket->ticket.gns_name,
                          message->msg->body.ticket.identifier,
                          sizeof(tickets->ticket->ticket.gns_name)))
           break;
@@ -976,7 +985,7 @@ skip_msg_handing:
 
       if (tickets)
         break;
-      
+
       tickets = GNUNET_new(
         struct GNUNET_CHAT_InternalTickets
       );
@@ -1039,7 +1048,7 @@ skip_msg_handing:
           GNUNET_TIME_absolute_ntoh(message->msg->header.timestamp),
           GNUNET_TIME_relative_ntoh(message->msg->body.subscription.time)
         );
-      
+
       if (GNUNET_YES == subscription_update)
         message->flags |= GNUNET_MESSENGER_FLAG_UPDATE;
 
@@ -1085,7 +1094,7 @@ on_handle_message (void *cls,
   if ((handle->destruction) ||
       (GNUNET_OK != handle_request_context_by_room(handle, room)))
     return;
-  
+
   struct GNUNET_CHAT_Context *context = GNUNET_CONTAINER_multihashmap_get(
     handle->contexts, GNUNET_MESSENGER_room_get_key(room)
   );
@@ -1188,7 +1197,7 @@ handle_callback:
       break;
   }
 
-  if ((dependency) && 
+  if ((dependency) &&
       (GNUNET_YES != GNUNET_CONTAINER_multihashmap_contains(context->messages, dependency)))
   {
     GNUNET_CONTAINER_multihashmap_put(

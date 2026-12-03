@@ -22,6 +22,7 @@
  * @file test_gnunet_chat_file_send.c
  */
 
+#include "gnunet/gnunet_chat_lib.h"
 #include "test_gnunet_chat.h"
 
 #define TEST_SEND_ID       "gnunet_chat_file_send"
@@ -46,7 +47,7 @@ on_gnunet_chat_file_send_upload(void *cls,
 
   ck_assert_uint_eq(size, check_size);
 
-  if (completed > size)
+  if (GNUNET_YES == GNUNET_CHAT_file_is_uploading(file))
     return;
 
   ck_assert_uint_eq(completed, size);
@@ -64,7 +65,7 @@ on_gnunet_chat_file_send_unindex(void *cls,
   ck_assert_ptr_nonnull(file);
   ck_assert_uint_le(completed, size);
 
-  if (completed > size)
+  if (GNUNET_YES == GNUNET_CHAT_file_is_unindexing(file))
     return;
 
   ck_assert_uint_eq(completed, size);

@@ -1,6 +1,6 @@
 #
 # This file is part of GNUnet.
-# Copyright (C) 2024 GNUnet e.V.
+# Copyright (C) 2024, 2026 GNUnet e.V.
 #
 # GNUnet is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License as published
@@ -18,9 +18,27 @@
 # SPDX-License-Identifier: AGPL3.0-or-later
 #
 
+test_gnunet_chat_file_no_account = executable(
+    'test_gnunet_chat_file_no_account.test',
+    'test_gnunet_chat_file_no_account.c',
+    dependencies: test_deps,
+    link_with: gnunetchat_lib,
+    include_directories: tests_include,
+    extra_files: test_header,
+)
+
 test_gnunet_chat_file_send = executable(
     'test_gnunet_chat_file_send.test',
     'test_gnunet_chat_file_send.c',
+    dependencies: test_deps,
+    link_with: gnunetchat_lib,
+    include_directories: tests_include,
+    extra_files: test_header,
+)
+
+test_gnunet_chat_file_upload = executable(
+    'test_gnunet_chat_file_upload.test',
+    'test_gnunet_chat_file_upload.c',
     dependencies: test_deps,
     link_with: gnunetchat_lib,
     include_directories: tests_include,

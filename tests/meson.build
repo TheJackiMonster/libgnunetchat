@@ -45,7 +45,9 @@ test('test_gnunet_chat_group_open', test_gnunet_chat_group_open, depends: gnunet
 
 test('test_gnunet_chat_message_text', test_gnunet_chat_message_text, depends: gnunetchat_lib, is_parallel : false)
 
+test('test_gnunet_chat_file_no_account', test_gnunet_chat_file_no_account, depends: gnunetchat_lib, is_parallel : false)
 test('test_gnunet_chat_file_send', test_gnunet_chat_file_send, depends: gnunetchat_lib, is_parallel : false)
+test('test_gnunet_chat_file_upload', test_gnunet_chat_file_upload, depends: gnunetchat_lib, is_parallel : false)
 
 test('test_gnunet_chat_lobby_open', test_gnunet_chat_lobby_open, depends: gnunetchat_lib, is_parallel : false)
 test('test_gnunet_chat_lobby_join', test_gnunet_chat_lobby_join, depends: gnunetchat_lib, is_parallel : false)
